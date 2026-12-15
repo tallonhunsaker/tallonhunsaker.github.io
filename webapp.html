@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wall Street Trader | Tallon Hunsaker</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #0b1220;
+    color: #e6edf3;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  }
+  a { color: #7ee2b8; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 24px; background: #0b3d2e; flex-wrap: wrap; gap: 10px;
+  }
+  .topbar h1 { margin: 0; font-size: 1.5rem; font-family: Georgia, serif; }
+  .topbar h1 span { color: #7ee2b8; }
+  .topbar a { color: #fff; text-decoration: none; font-weight: bold; }
+  .topbar a:hover { color: #7ee2b8; }
+  .wrap { max-width: 1150px; margin: 0 auto; padding: 18px; }
+
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: #121c2e; border: 1px solid #1f2d44; border-radius: 10px; padding: 12px 14px; }
+  .stat .label { font-size: .75rem; color: #8b9bb4; text-transform: uppercase; letter-spacing: .05em; }
+  .stat .value { font-size: 1.35rem; font-weight: bold; margin-top: 4px; }
+
+  .grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+  .card { background: #121c2e; border: 1px solid #1f2d44; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: #7ee2b8; font-family: Georgia, serif; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th { text-align: left; color: #8b9bb4; font-weight: 600; font-size: .75rem; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid #1f2d44; }
+  td { padding: 9px 4px; border-bottom: 1px solid #18243a; }
+  tr.stock { cursor: pointer; }
+  tr.stock:hover { background: #17243a; }
+  tr.selected { background: #1b2d4a !important; }
+  .ticker { font-weight: bold; }
+  .name { color: #8b9bb4; font-size: .78rem; }
+  .up { color: #3fd68f; }
+  .down { color: #ff6b6b; }
+  canvas.spark { width: 90px; height: 28px; }
+
+  .news {
+    background: #1a2438; border-left: 4px solid #f5c542; padding: 12px 14px;
+    border-radius: 8px; margin-bottom: 16px; min-height: 48px;
+  }
+  .news .tag { color: #f5c542; font-weight: bold; font-size: .75rem; letter-spacing: .08em; }
+
+  .trade-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  input[type=number] {
+    width: 90px; padding: 9px; border-radius: 8px; border: 1px solid #2b3d5c;
+    background: #0b1220; color: #fff; font-size: 1rem;
+  }
+  button {
+    padding: 9px 16px; border: none; border-radius: 8px; font-weight: bold;
+    cursor: pointer; font-size: .95rem; transition: transform .08s, opacity .2s;
+  }
+  button:active { transform: scale(.96); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .buy { background: #3fd68f; color: #062015; }
+  .sell { background: #ff6b6b; color: #2a0808; }
+  .ghost { background: #22324d; color: #e6edf3; }
+  .next { width: 100%; background: linear-gradient(90deg, #0b6e4f, #12a374); color: #fff; padding: 14px; font-size: 1.1rem; }
+  .msg { min-height: 22px; font-size: .9rem; color: #f5c542; }
+
+  .ledger { max-height: 190px; overflow-y: auto; font-family: Consolas, monospace; font-size: .8rem; color: #b9c6da; }
+  .ledger div { padding: 3px 0; border-bottom: 1px dashed #1f2d44; }
+
+  #chart { width: 100%; height: 220px; }
+  .legend { font-size: .8rem; color: #8b9bb4; margin-top: 6px; }
+  .legend b { display: inline-block; width: 12px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(3, 8, 16, .85);
+    display: flex; align-items: center; justify-content: center; z-index: 10;
+  }
+  .modal {
+    background: #121c2e; border: 1px solid #2b3d5c; border-radius: 16px;
+    padding: 30px; max-width: 520px; width: 92%; text-align: center;
+  }
+  .modal h2 { font-family: Georgia, serif; color: #7ee2b8; margin-top: 0; font-size: 1.8rem; }
+  .modal p { color: #b9c6da; line-height: 1.5; }
+  .modal .big { font-size: 2.2rem; font-weight: bold; margin: 8px 0; }
+  .hidden { display: none; }
+  .diff { display: flex; gap: 8px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+  .diff button.active { outline: 2px solid #7ee2b8; }
+
+  @media (max-width: 850px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📈 Wall Street <span>Trader</span></h1>
+  <a href="fromscratch.html">← Back to my Investing page</a>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="label">Day</div><div class="value" id="sDay">1 / 30</div></div>
+    <div class="stat"><div class="label">Cash</div><div class="value" id="sCash">$10,000</div></div>
+    <div class="stat"><div class="label">Holdings</div><div class="value" id="sHold">$0</div></div>
+    <div class="stat"><div class="label">Net Worth</div><div class="value" id="sNet">$10,000</div></div>
+    <div class="stat"><div class="label">You vs. Market</div><div class="value" id="sVs">+0.0%</div></div>
+  </div>
+
+  <div class="news" id="news"><span class="tag">📰 MARKET NEWS</span><br>Markets open. Read the headlines, pick your stocks, and try to beat the market in 30 trading days.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Market</h2>
+        <table>
+          <thead><tr><th>Stock</th><th>Price</th><th>Today</th><th>Trend</th><th>Owned</th></tr></thead>
+          <tbody id="market"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Net Worth vs. Market Index</h2>
+        <canvas id="chart"></canvas>
+        <div class="legend"><b style="background:#3fd68f"></b>You <b style="background:#8b9bb4"></b>Index (if you'd bought and held everything)</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Trade: <span id="selName">NOVA</span></h2>
+        <div class="trade-row">
+          <input type="number" id="qty" min="1" value="10">
+          <button class="ghost" id="maxBuy">Max</button>
+          <button class="ghost" id="maxSell">All</button>
+        </div>
+        <div class="trade-row">
+          <button class="buy" id="buyBtn">Buy</button>
+          <button class="sell" id="sellBtn">Sell</button>
+          <span id="cost" class="name"></span>
+        </div>
+        <div class="msg" id="msg"></div>
+        <p class="name">$5 commission per trade. Click a stock in the table to select it.</p>
+      </div>
+
+      <div class="card">
+        <h2>Your Positions</h2>
+        <table>
+          <thead><tr><th>Stock</th><th>Shares</th><th>Avg Cost</th><th>Gain/Loss</th></tr></thead>
+          <tbody id="positions"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>📒 Trade Ledger</h2>
+        <div class="ledger" id="ledger"><div>No trades yet.</div></div>
+      </div>
+
+      <button class="next" id="nextBtn">Next Trading Day ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- Start screen -->
+<div class="overlay" id="startScreen">
+  <div class="modal">
+    <h2>📈 Wall Street Trader</h2>
+    <p>You have <b>$10,000</b> and <b>30 trading days</b>. Buy low, sell high, and react to the news.
+       Your goal: <b>beat the market index</b>.</p>
+    <p class="name">Tip: news headlines hint at what a stock will do <i>tomorrow</i>, but rumors aren't always right.</p>
+    <div class="diff">
+      <button class="ghost active" data-d="easy">Bull Market (Easy)</button>
+      <button class="ghost" data-d="normal">Normal</button>
+      <button class="ghost" data-d="hard">Bear Market (Hard)</button>
+    </div>
+    <button class="next" id="startBtn">Ring the Opening Bell 🔔</button>
+    <p class="name" id="bestScore"></p>
+  </div>
+</div>
+
+<!-- End screen -->
+<div class="overlay hidden" id="endScreen">
+  <div class="modal">
+    <h2 id="endTitle">Market Closed</h2>
+    <div class="big" id="endValue">$0</div>
+    <p id="endText"></p>
+    <button class="next" id="againBtn">Play Again</button>
+  </div>
+</div>
+
+<script>
+  const START_CASH = 10000, DAYS = 30, FEE = 5;
+  const STOCKS = [
+    { t: "NOVA", n: "NovaTech Software", p: 120, vol: 0.025, drift: 0.002 },
+    { t: "SUNB", n: "Sunburst Energy",   p: 45,  vol: 0.03,  drift: 0.001 },
+    { t: "GRNT", n: "Granite Bank",      p: 80,  vol: 0.015, drift: 0.0008 },
+    { t: "HRVS", n: "Harvest Foods",     p: 60,  vol: 0.012, drift: 0.0005 },
+    { t: "RKT",  n: "Rocket Meme Co.",   p: 12,  vol: 0.07,  drift: 0.0 }
+  ];
+  const GOOD = [
+    "{n} beats earnings expectations by a wide margin",
+    "Analysts upgrade {t} to a strong buy",
+    "{n} announces a major new partnership",
+    "Insiders spotted buying shares of {t}",
+    "{n} raises its dividend"
+  ];
+  const BAD = [
+    "{n} misses quarterly earnings",
+    "SEC opens an investigation into {n}",
+    "{n} CEO resigns unexpectedly",
+    "Analysts downgrade {t} to sell",
+    "{n} recalls its flagship product"
+  ];
+  const MARKET_NEWS = [
+    { h: "Fed signals interest rate cuts. Investors cheer", m: 0.02 },
+    { h: "Inflation report comes in hot. Markets nervous", m: -0.02 },
+    { h: "Strong jobs report boosts confidence", m: 0.015 },
+    { h: "Recession fears spread on Wall Street", m: -0.025 }
+  ];
+
+  let s; // game state
+  let selected = 0;
+  let difficulty = "easy";
+
+  const $ = id => document.getElementById(id);
+  const money = v => (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = v => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%";
+
+  function rand() { // roughly normal random number
+    return (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 0.58;
+  }
+
+  function newGame() {
+    const bias = { easy: 0.006, normal: 0.001, hard: -0.004 }[difficulty];
+    s = {
+      day: 1, cash: START_CASH, bias,
+      stocks: STOCKS.map(x => ({ ...x, price: x.p, prev: x.p, hist: [x.p], own: 0, cost: 0 })),
+      netHist: [START_CASH], idxHist: [START_CASH],
+      pending: [], marketPending: 0, ledger: []
+    };
+    selected = 0;
+    $("ledger").innerHTML = "<div>No trades yet.</div>";
+    $("news").innerHTML = '<span class="tag">📰 MARKET NEWS</span><br>Markets open. Read the headlines, pick your stocks, and try to beat the market in 30 trading days.';
+    makeNews();
+    render();
+  }
+
+  function holdingsValue() { return s.stocks.reduce((a, x) => a + x.own * x.price, 0); }
+  function netWorth() { return s.cash + holdingsValue(); }
+
+  function makeNews() {
+    const lines = [];
+    s.pending = [];
+    s.marketPending = 0;
+    if (Math.random() < 0.25) {
+      const m = MARKET_NEWS[Math.floor(Math.random() * MARKET_NEWS.length)];
+      s.marketPending = m.m;
+      lines.push("🌎 " + m.h);
+    }
+    const count = Math.random() < 0.7 ? 1 : 2;
+    for (let i = 0; i < count; i++) {
+      const k = Math.floor(Math.random() * s.stocks.length);
+      const st = s.stocks[k];
+      const good = Math.random() < 0.5;
+      const pool = good ? GOOD : BAD;
+      const text = pool[Math.floor(Math.random() * pool.length)].replace("{n}", st.n).replace("{t}", st.t);
+      const strength = 0.05 + Math.random() * 0.12;
+      const accurate = Math.random() < 0.75; // 25% of rumors turn out wrong
+      s.pending.push({ k, move: (good === accurate ? 1 : -1) * strength });
+      lines.push((good ? "🟢 " : "🔴 ") + text);
+    }
+    $("news").innerHTML = '<span class="tag">📰 DAY ' + s.day + ' HEADLINES</span><br>' + lines.join("<br>");
+  }
+
+  function nextDay() {
+    if (s.day >= DAYS) return;
+    s.stocks.forEach((x, i) => {
+      x.prev = x.price;
+      let r = x.drift + s.bias + x.vol * rand() + s.marketPending;
+      s.pending.filter(p => p.k === i).forEach(p => r += p.move);
+      x.price = Math.max(0.5, x.price * (1 + r));
+      x.hist.push(x.price);
+    });
+    // Index = equal amounts in every stock, bought on day 1 and held
+    const idx = s.stocks.reduce((a, x) => a + (START_CASH / s.stocks.length) * (x.price / x.p), 0);
+    s.idxHist.push(idx);
+    s.day++;
+    s.netHist.push(netWorth());
+    $("msg").textContent = "";
+    if (s.day >= DAYS) { render(); endGame(); return; }
+    makeNews();
+    render();
+  }
+
+  function trade(buy) {
+    const x = s.stocks[selected];
+    const q = Math.floor(Number($("qty").value));
+    if (!q || q < 1) { $("msg").textContent = "Enter a number of shares."; return; }
+    if (buy) {
+      const total = q * x.price + FEE;
+      if (total > s.cash) { $("msg").textContent = "Not enough cash for that trade."; return; }
+      x.cost = (x.cost * x.own + q * x.price) / (x.own + q);
+      x.own += q;
+      s.cash -= total;
+      log(`DAY ${s.day}  BUY  ${q} ${x.t} @ ${money(x.price)}  = -${money(total).slice(1)}`);
+    } else {
+      if (q > x.own) { $("msg").textContent = "You don't own that many shares."; return; }
+      const total = q * x.price - FEE;
+      const gain = (x.price - x.cost) * q - FEE;
+      x.own -= q;
+      if (x.own === 0) x.cost = 0;
+      s.cash += total;
+      log(`DAY ${s.day}  SELL ${q} ${x.t} @ ${money(x.price)}  = +${money(total).slice(1)}  (${gain >= 0 ? "gain" : "loss"} ${money(gain)})`);
+    }
+    $("msg").textContent = "";
+    s.netHist[s.netHist.length - 1] = netWorth();
+    render();
+  }
+
+  function log(line) {
+    s.ledger.unshift(line);
+    $("ledger").innerHTML = s.ledger.map(l => "<div>" + l + "</div>").join("");
+  }
+
+  function render() {
+    const nw = netWorth();
+    const idx = s.idxHist[s.idxHist.length - 1];
+    $("sDay").textContent = s.day + " / " + DAYS;
+    $("sCash").textContent = money(s.cash);
+    $("sHold").textContent = money(holdingsValue());
+    $("sNet").textContent = money(nw);
+    const vs = nw / START_CASH - idx / START_CASH;
+    $("sVs").textContent = pct(vs);
+    $("sVs").className = "value " + (vs >= 0 ? "up" : "down");
+
+    $("market").innerHTML = s.stocks.map((x, i) => {
+      const ch = x.price / x.prev - 1;
+      return `<tr class="stock ${i === selected ? "selected" : ""}" data-i="${i}">
+        <td><div class="ticker">${x.t}</div><div class="name">${x.n}</div></td>
+        <td>${money(x.price)}</td>
+        <td class="${ch >= 0 ? "up" : "down"}">${pct(ch)}</td>
+        <td><canvas class="spark" id="sp${i}" width="180" height="56"></canvas></td>
+        <td>${x.own}</td></tr>`;
+    }).join("");
+    document.querySelectorAll("tr.stock").forEach(r => r.onclick = () => { selected = +r.dataset.i; render(); });
+    s.stocks.forEach((x, i) => drawLine($("sp" + i), [x.hist], [x.price >= x.hist[0] ? "#3fd68f" : "#ff6b6b"], false));
+
+    const owned = s.stocks.filter(x => x.own > 0);
+    $("positions").innerHTML = owned.length ? owned.map(x => {
+      const g = (x.price - x.cost) * x.own;
+      return `<tr><td class="ticker">${x.t}</td><td>${x.own}</td><td>${money(x.cost)}</td>
+        <td class="${g >= 0 ? "up" : "down"}">${money(g)}</td></tr>`;
+    }).join("") : '<tr><td colspan="4" class="name">No positions yet. Buy something!</td></tr>';
+
+    const sel = s.stocks[selected];
+    $("selName").textContent = sel.t + " · " + money(sel.price);
+    const q = Math.floor(Number($("qty").value)) || 0;
+    $("cost").textContent = q > 0 ? "≈ " + money(q * sel.price) + " + fee" : "";
+
+    drawLine($("chart"), [s.idxHist, s.netHist], ["#8b9bb4", "#3fd68f"], true);
+    $("nextBtn").textContent = s.day === DAYS - 1 ? "Final Day: Close the Market 🔔" : "Next Trading Day ▶";
+  }
+
+  function drawLine(cv, series, colors, axes) {
+    const ctx = cv.getContext("2d");
+    if (axes) { cv.width = cv.clientWidth * 2; cv.height = cv.clientHeight * 2; }
+    const w = cv.width, h = cv.height, pad = axes ? 50 : 4;
+    ctx.clearRect(0, 0, w, h);
+    const all = series.flat();
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+    const n = axes ? DAYS : Math.max(series[0].length, 2);
+    const X = i => pad + (i / (n - 1)) * (w - pad - 8);
+    const Y = v => h - 10 - ((v - lo) / (hi - lo)) * (h - 20);
+    if (axes) {
+      ctx.fillStyle = "#8b9bb4"; ctx.font = "20px Arial";
+      [lo, (lo + hi) / 2, hi].forEach(v => {
+        ctx.fillText("$" + Math.round(v / 100) / 10 + "k", 0, Y(v) + 6);
+        ctx.strokeStyle = "#1f2d44"; ctx.beginPath(); ctx.moveTo(pad, Y(v)); ctx.lineTo(w, Y(v)); ctx.stroke();
+      });
+    }
+    series.forEach((d, si) => {
+      ctx.strokeStyle = colors[si]; ctx.lineWidth = axes ? 4 : 3;
+      ctx.beginPath();
+      d.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+      ctx.stroke();
+    });
+  }
+
+  function endGame() {
+    // Sell everything at the closing price
+    s.stocks.forEach(x => { if (x.own) { s.cash += x.own * x.price; x.own = 0; } });
+    render();
+    const nw = s.cash;
+    const ret = nw / START_CASH - 1;
+    const idxRet = s.idxHist[s.idxHist.length - 1] / START_CASH - 1;
+    const beat = ret - idxRet;
+    let title;
+    if (beat > 0.15) title = "🐺 Wolf of Wall Street";
+    else if (beat > 0.03) title = "📊 Hedge Fund Hotshot";
+    else if (beat > -0.03) title = "🧾 Index Fund Investor";
+    else if (ret > 0) title = "🙂 Made Money, Missed the Market";
+    else title = "💼 Bag Holder";
+    const key = "wst_best_" + difficulty;
+    const best = Number(localStorage.getItem(key) || 0);
+    const isBest = nw > best;
+    if (isBest) localStorage.setItem(key, nw);
+    $("endTitle").textContent = title;
+    $("endValue").textContent = money(nw);
+    $("endValue").className = "big " + (ret >= 0 ? "up" : "down");
+    $("endText").innerHTML = `Your return: <b class="${ret >= 0 ? "up" : "down"}">${pct(ret)}</b><br>
+      Market index: <b class="${idxRet >= 0 ? "up" : "down"}">${pct(idxRet)}</b><br>
+      ${beat >= 0 ? "You <b>beat</b> the market by " + pct(beat).slice(1) + "!" : "The market beat you by " + pct(-beat).slice(1) + ". Maybe index funds aren't so bad. 😉"}
+      <br><br>${isBest ? "🏆 New personal best on " + difficulty + "!" : "Personal best (" + difficulty + "): " + money(best)}`;
+    $("endScreen").classList.remove("hidden");
+  }
+
+  function showBest() {
+    const b = localStorage.getItem("wst_best_" + difficulty);
+    $("bestScore").textContent = b ? "Your best on this difficulty: " + money(Number(b)) : "";
+  }
+
+  // Buttons
+  $("buyBtn").onclick = () => trade(true);
+  $("sellBtn").onclick = () => trade(false);
+  $("nextBtn").onclick = nextDay;
+  $("qty").oninput = render;
+  $("maxBuy").onclick = () => { const x = s.stocks[selected]; $("qty").value = Math.max(0, Math.floor((s.cash - FEE) / x.price)); render(); };
+  $("maxSell").onclick = () => { $("qty").value = s.stocks[selected].own; render(); };
+  document.querySelectorAll(".diff button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".diff button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    difficulty = b.dataset.d;
+    showBest();
+  });
+  $("startBtn").onclick = () => { $("startScreen").classList.add("hidden"); newGame(); };
+  $("againBtn").onclick = () => { $("endScreen").classList.add("hidden"); $("startScreen").classList.remove("hidden"); showBest(); };
+  window.onresize = () => s && render();
+
+  showBest();
+  newGame();
+</script>
+</body>
+</html>

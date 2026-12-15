@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tallon Hunsaker | Investing</title>
+    <!-- REQUIREMENT: link to my own stylesheet -->
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+
+    <!-- REQUIREMENT: div 1 (header and navigation) -->
+    <div id="top" class="header">
+        <h1>Investing: Making Money Work</h1>
+        <p class="tagline">Why an accounting student got hooked on the markets</p>
+        <nav>
+            <a href="index.html">Home / Resume</a>
+            <a href="webapp.html">My Web App</a>
+            <!-- REQUIREMENT: on-page anchors -->
+            <a href="#principles">My Principles</a>
+            <a href="#video">Video</a>
+            <a href="#chart">Chart</a>
+        </nav>
+    </div>
+
+    <!-- REQUIREMENT: div 2 (intro with image) -->
+    <div class="section intro">
+        <!-- REQUIREMENT: image not from Bootstrap -->
+        <img src="assets/investing.jpg" alt="Wall Street sign in New York City">
+        <div class="intro-text">
+            <h2>Why I Invest</h2>
+            <p>Studying accounting taught me how businesses actually make money. Investing lets me put that knowledge to work. I love digging into a company's numbers, understanding the story behind them, and watching patient decisions grow over time.</p>
+        </div>
+    </div>
+
+    <!-- REQUIREMENT: div 3 (principles with nested list) -->
+    <div id="principles" class="section">
+        <h2>My Investing Principles</h2>
+        <!-- REQUIREMENT: unordered list inside an ordered list -->
+        <ol>
+            <li>Start early
+                <ul>
+                    <li>Compound interest rewards time more than timing</li>
+                    <li>Small, consistent contributions add up</li>
+                </ul>
+            </li>
+            <li>Diversify
+                <ul>
+                    <li>Index funds and ETFs spread out risk</li>
+                    <li>Don't put everything into one stock</li>
+                </ul>
+            </li>
+            <li>Know what you own
+                <ul>
+                    <li>Read the financial statements</li>
+                    <li>Understand how the company makes money</li>
+                </ul>
+            </li>
+            <li>Think long-term
+                <ul>
+                    <li>Ignore the daily noise</li>
+                    <li>Stay disciplined when the market drops</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <!-- div 4 (YouTube video) -->
+    <div id="video" class="section">
+        <h2>The Power of Compound Interest</h2>
+        <div class="media-box">
+            <!-- REQUIREMENT: embedded YouTube video -->
+            <iframe width="720" height="405" src="https://www.youtube.com/embed/wf91rEGw88Q" title="What Is Compound Interest? | Investopedia" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+    </div>
+
+       <!-- div 5 (Tableau chart) -->
+    <div id="chart" class="section">
+        <h2>Interactive Chart: The S&amp;P 500 Over Time</h2>
+        <div class="media-box">
+            <!-- REQUIREMENT: live, interactive Tableau embed -->
+            <div class='tableauPlaceholder' id='viz1797353743525' style='position: relative'><noscript><a href='#'><img alt='S&amp;P 500 Index ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;29&#47;29WFMSPX7&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='path' value='shared&#47;29WFMSPX7' /> <param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;29&#47;29WFMSPX7&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>
+            <script type='text/javascript'>
+                var divElement = document.getElementById('viz1797353743525');
+                var vizElement = divElement.getElementsByTagName('object')[0];
+                vizElement.style.width='100%';vizElement.style.height='650px';
+                var scriptElement = document.createElement('script');
+                scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            </script>
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="#top">Back to top</a>
+        <p>&copy; 2026 Tallon Hunsaker</p>
+    </div>
+
+</body>
+</html>
